@@ -17,6 +17,7 @@ const passport_1 = require("@nestjs/passport");
 const jwt_strategy_1 = require("./jwt.strategy");
 const path_1 = require("path");
 const prisma_service_1 = require("./prisma.service");
+const room_module_1 = require("./game/room/room.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -29,15 +30,26 @@ exports.AppModule = AppModule = __decorate([
                 playground: true,
                 path: '/graphql',
                 cors: {
-                    origin: ['http://game-exploding-kittens.localhost:3000', 'http://localhost:3000'],
+                    origin: [
+                        'http://game-exploding-kittens.localhost:3000',
+                        'http://localhost:3000',
+                        'http://localhost:4000',
+                        'http://game-exploding-kittens.localhost:4000'
+                    ],
                     credentials: true,
                 },
+                context: ({ req }) => ({ req }),
+                formatError: (error) => {
+                    console.error('GraphQL Error:', error);
+                    return error;
+                },
             }),
-            passport_1.PassportModule,
+            passport_1.PassportModule.register({ defaultStrategy: 'jwt' }),
             jwt_1.JwtModule.register({
                 secret: process.env.JWT_SECRET || 'dev_secret',
                 signOptions: { expiresIn: '7d' },
             }),
+            room_module_1.RoomModule,
         ],
         providers: [user_resolver_1.UserResolver, user_service_1.UserService, prisma_service_1.PrismaService, jwt_strategy_1.JwtStrategy],
     })

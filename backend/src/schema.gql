@@ -14,14 +14,37 @@ type RegisterResponse {
   token: String!
 }
 
+type Room {
+  id: ID!
+  name: String!
+  status: String!
+  maxPlayers: Float!
+  creator: User
+  creatorId: String
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  currentPlayerIdx: Float
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
 type Query {
   me: User!
   ping: String!
+  rooms: [Room!]!
+  availableRooms: [Room!]!
+  room(id: String!): Room
 }
 
 type Mutation {
   registerUser(input: RegisterUserInput!): RegisterResponse!
   loginUser(input: LoginUserInput!): RegisterResponse!
+  createRoom(input: CreateRoomInput!): Room!
+  deleteRoom(id: String!): Boolean!
+  updateRoomStatus(input: UpdateRoomStatusInput!): Room
 }
 
 input RegisterUserInput {
@@ -34,4 +57,15 @@ input RegisterUserInput {
 input LoginUserInput {
   email: String!
   password: String!
+}
+
+input CreateRoomInput {
+  name: String!
+  maxPlayers: Float = 5
+  creatorId: String
+}
+
+input UpdateRoomStatusInput {
+  roomId: String!
+  status: String!
 }

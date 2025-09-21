@@ -16,6 +16,67 @@ model User {
   password String
   name     String
   token    String?
+  rooms    Room[]   @relation("RoomCreator")
+  players  Player[]
   @@map("users")
 }
- 
+
+model Room {
+  id               String   @id @default(uuid())
+  name             String
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+  status           String   @default("waiting") // waiting, playing, finished
+  maxPlayers       Int      @default(5) @map("max_players")
+  creatorId        String?  @map("creator_id")
+  creator          User?    @relation("RoomCreator", fields: [creatorId], references: [id])
+  players          Player[]
+  currentPlayerIdx Int?     @map("current_player_idx")
+  deck             Card[]   @relation("DeckCards")
+  discardPile      Card[]   @relation("DiscardPileCards")
+
+  @@map("rooms")
+}
+
+model Player {
+  id        String  @id @default(uuid())
+  name      String
+  roomId    String  @map("room_id")
+  room      Room    @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  userId    String? @map("user_id")
+  user      User?   @relation(fields: [userId], references: [id])
+  socketId  String? @map("socket_id")
+  isAlive   Boolean @default(true) @map("is_alive")
+  isTurn    Boolean @default(false) @map("is_turn")
+  cards     Card[]  @relation("PlayerCards")
+  pendingDraws Int  @default(0) @map("pending_draws")
+
+  @@map("players")
+}
+
+model Card {
+  id            String  @id @default(uuid())
+  type          String  // exploding_kitten, defuse, attack, skip, favor, nope, shuffle, see_the_future, life, etc.
+  playerId      String? @map("player_id")
+  player        Player? @relation("PlayerCards", fields: [playerId], references: [id])
+  roomId        String? @map("room_id")
+  inDeck        Room?   @relation("DeckCards", fields: [roomId], references: [id])
+  discardPileId String? @map("discard_pile_id")
+  inDiscardPile Room?   @relation("DiscardPileCards", fields: [discardPileId], references: [id])
+  position      Int?    // позиция в колоде или руке
+
+  @@map("cards")
+}
+
+model GameAction {
+  id          String   @id @default(uuid())
+  roomId      String   @map("room_id")
+  playerId    String   @map("player_id")
+  actionType  String   @map("action_type") // draw_card, play_card, nope, etc.
+  targetId    String?  @map("target_id")   // ID цели действия (игрок или другое действие)
+  cardId      String?  @map("card_id")     // ID карты, если действие связано с картой
+  canceled    Boolean  @default(false)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("game_actions")
+}

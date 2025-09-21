@@ -1,0 +1,25 @@
+mutation CreateRoom($input: CreateRoomInput!) {
+  createRoom(input: $input) {
+    id
+    name
+    status
+    maxPlayers
+    creatorId
+    createdAt
+    updatedAt
+    currentPlayerIdx
+    creator {
+      id
+      name
+      email
+    }
+  }
+}
+
+# Пример переменных:
+# {
+#   "input": {
+#     "name": "Комната для игры в Exploding Kittens",
+#     "maxPlayers": 5
+#   }
+# }
