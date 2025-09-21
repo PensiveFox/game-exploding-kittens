@@ -7,7 +7,7 @@ export declare class RoomResolver {
     rooms(): Promise<Room[]>;
     availableRooms(): Promise<Room[]>;
     room(id: string): Promise<Room | null>;
-    createRoom(input: CreateRoomInput, user: any): Promise<Room>;
+    createRoom(input: CreateRoomInput, context: any): Promise<Room>;
     deleteRoom(id: string, user: any): Promise<boolean>;
     updateRoomStatus(input: UpdateRoomStatusInput): Promise<Room | null>;
 }

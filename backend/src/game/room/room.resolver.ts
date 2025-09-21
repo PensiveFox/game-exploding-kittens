@@ -1,10 +1,11 @@
-import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, Mutation, Query, Resolver, Context } from '@nestjs/graphql';
 import { RoomService } from './room.service';
 import { Room } from './room.type';
 import { CreateRoomInput, JoinRoomInput, UpdateRoomStatusInput } from './room.input';
 import { UseGuards } from '@nestjs/common';
 import { AuthGuard } from '../../auth.guard';
 import { CurrentUser } from '../../current-user.decorator';
+import { GqlAuthGuard } from '../../gql-auth.guard';
 
 @Resolver(() => Room)
 export class RoomResolver {
@@ -26,13 +27,21 @@ export class RoomResolver {
   }
 
   @Mutation(() => Room)
-  // @UseGuards(AuthGuard)
+  @UseGuards(GqlAuthGuard)
   async createRoom(
     @Args('input') input: CreateRoomInput,
-    @CurrentUser() user: any,
+    @Context() context: any,
   ): Promise<Room> {
+    // Получаем пользователя из контекста запроса
+    const user = context.req.user;
+    console.log('User from JWT:', user); // Логируем пользователя для отладки
+    
     // Если пользователь авторизован, используем его ID как creatorId
-    const creatorId = user?.id || input.creatorId;
+    const creatorId = user?.userId || input.creatorId;
+    if (!creatorId) {
+      throw new Error('CreatorId is required');
+    }
+    
     return this.roomService.create(input.name, input.maxPlayers, creatorId);
   }
 

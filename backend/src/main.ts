@@ -15,6 +15,8 @@ async function bootstrap() {
       saveUninitialized: false,
     }),
   );
+  
+  // Инициализация Passport.js
   app.use(passport.initialize());
   
   app.enableCors({

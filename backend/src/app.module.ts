@@ -10,6 +10,7 @@ import { JwtStrategy } from './jwt.strategy';
 import { join } from 'path';
 import { PrismaService } from './prisma.service'; 
 import { RoomModule } from './game/room/room.module';
+import { GqlAuthGuard } from './gql-auth.guard';
 
 @Module({
   imports: [
@@ -27,7 +28,22 @@ import { RoomModule } from './game/room/room.module';
         ],
         credentials: true,
       },
-      context: ({ req }) => ({ req }),
+      context: ({ req, res }) => {
+        // Добавляем методы Express session, если они отсутствуют
+        if (req && !req.login && !req.logIn) {
+          req.login = req.logIn = (user, options, done) => {
+            if (typeof options === 'function') {
+              done = options;
+              options = {};
+            }
+            req.user = user;
+            if (done) done();
+            return Promise.resolve();
+          };
+        }
+        console.log('GraphQL Context Request Headers:', req?.headers);
+        return { req, res };
+      },
       formatError: (error) => {
         console.error('GraphQL Error:', error);
         return error;
@@ -40,6 +56,7 @@ import { RoomModule } from './game/room/room.module';
     }), 
     RoomModule,
   ],
-  providers: [UserResolver, UserService, PrismaService, JwtStrategy],
+  providers: [UserResolver, UserService, PrismaService, JwtStrategy, GqlAuthGuard],
+  exports: [JwtModule, PrismaService],
 })
 export class AppModule {}

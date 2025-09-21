@@ -11,12 +11,20 @@ const common_1 = require("@nestjs/common");
 const room_service_1 = require("./room.service");
 const room_resolver_1 = require("./room.resolver");
 const prisma_service_1 = require("../../prisma.service");
+const jwt_1 = require("@nestjs/jwt");
+const gql_auth_guard_1 = require("../../gql-auth.guard");
 let RoomModule = class RoomModule {
 };
 exports.RoomModule = RoomModule;
 exports.RoomModule = RoomModule = __decorate([
     (0, common_1.Module)({
-        providers: [room_service_1.RoomService, room_resolver_1.RoomResolver, prisma_service_1.PrismaService],
+        imports: [
+            jwt_1.JwtModule.register({
+                secret: process.env.JWT_SECRET || 'dev_secret',
+                signOptions: { expiresIn: '7d' },
+            }),
+        ],
+        providers: [room_service_1.RoomService, room_resolver_1.RoomResolver, prisma_service_1.PrismaService, gql_auth_guard_1.GqlAuthGuard],
         exports: [room_service_1.RoomService],
     })
 ], RoomModule);

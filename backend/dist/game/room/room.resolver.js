@@ -20,6 +20,7 @@ const room_input_1 = require("./room.input");
 const common_1 = require("@nestjs/common");
 const auth_guard_1 = require("../../auth.guard");
 const current_user_decorator_1 = require("../../current-user.decorator");
+const gql_auth_guard_1 = require("../../gql-auth.guard");
 let RoomResolver = class RoomResolver {
     constructor(roomService) {
         this.roomService = roomService;
@@ -33,8 +34,13 @@ let RoomResolver = class RoomResolver {
     async room(id) {
         return this.roomService.findById(id);
     }
-    async createRoom(input, user) {
-        const creatorId = (user === null || user === void 0 ? void 0 : user.id) || input.creatorId;
+    async createRoom(input, context) {
+        const user = context.req.user;
+        console.log('User from JWT:', user);
+        const creatorId = (user === null || user === void 0 ? void 0 : user.userId) || input.creatorId;
+        if (!creatorId) {
+            throw new Error('CreatorId is required');
+        }
         return this.roomService.create(input.name, input.maxPlayers, creatorId);
     }
     async deleteRoom(id, user) {
@@ -76,8 +82,9 @@ __decorate([
 ], RoomResolver.prototype, "room", null);
 __decorate([
     (0, graphql_1.Mutation)(() => room_type_1.Room),
+    (0, common_1.UseGuards)(gql_auth_guard_1.GqlAuthGuard),
     __param(0, (0, graphql_1.Args)('input')),
-    __param(1, (0, current_user_decorator_1.CurrentUser)()),
+    __param(1, (0, graphql_1.Context)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [room_input_1.CreateRoomInput, Object]),
     __metadata("design:returntype", Promise)

@@ -18,6 +18,7 @@ const jwt_strategy_1 = require("./jwt.strategy");
 const path_1 = require("path");
 const prisma_service_1 = require("./prisma.service");
 const room_module_1 = require("./game/room/room.module");
+const gql_auth_guard_1 = require("./gql-auth.guard");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -38,7 +39,22 @@ exports.AppModule = AppModule = __decorate([
                     ],
                     credentials: true,
                 },
-                context: ({ req }) => ({ req }),
+                context: ({ req, res }) => {
+                    if (req && !req.login && !req.logIn) {
+                        req.login = req.logIn = (user, options, done) => {
+                            if (typeof options === 'function') {
+                                done = options;
+                                options = {};
+                            }
+                            req.user = user;
+                            if (done)
+                                done();
+                            return Promise.resolve();
+                        };
+                    }
+                    console.log('GraphQL Context Request Headers:', req === null || req === void 0 ? void 0 : req.headers);
+                    return { req, res };
+                },
                 formatError: (error) => {
                     console.error('GraphQL Error:', error);
                     return error;
@@ -51,7 +67,8 @@ exports.AppModule = AppModule = __decorate([
             }),
             room_module_1.RoomModule,
         ],
-        providers: [user_resolver_1.UserResolver, user_service_1.UserService, prisma_service_1.PrismaService, jwt_strategy_1.JwtStrategy],
+        providers: [user_resolver_1.UserResolver, user_service_1.UserService, prisma_service_1.PrismaService, jwt_strategy_1.JwtStrategy, gql_auth_guard_1.GqlAuthGuard],
+        exports: [jwt_1.JwtModule, prisma_service_1.PrismaService],
     })
 ], AppModule);
 //# sourceMappingURL=app.module.js.map
