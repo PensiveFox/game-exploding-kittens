@@ -1,0 +1,63 @@
+# Зависимости
+node_modules/
+.pnp/
+.pnp.js
+
+# Сборка и дистрибутивы
+/dist/
+/build/
+/out/
+/.next/
+/coverage/
+
+# Логи
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-debug.log*
+
+# Переменные окружения и секреты
+.env
+.env*.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Prisma
+/prisma/migrations/*_*
+/prisma/.env
+
+# IDE и редакторы
+/.idea/
+/.vscode/
+*.swp
+*.swo
+.DS_Store
+*.sublime-project
+*.sublime-workspace
+
+# Временные файлы
+.cache/
+.temp/
+.tmp/
+
+# Локальные файлы
+.history/
+.jshintrc
+.eslintcache
+
+# Docker
+*.log
+.docker-compose.yml.swp
+
+# Кэш и бинарные файлы
+*.tsbuildinfo
+.vercel
+.turbo
+
+# Тесты
+/coverage/
+.nyc_output/

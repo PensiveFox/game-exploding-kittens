@@ -1,0 +1,37 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type User {
+  id: ID!
+  email: String!
+  name: String!
+  token: String
+}
+
+type RegisterResponse {
+  user: User!
+  token: String!
+}
+
+type Query {
+  me: User!
+  ping: String!
+}
+
+type Mutation {
+  registerUser(input: RegisterUserInput!): RegisterResponse!
+  loginUser(input: LoginUserInput!): RegisterResponse!
+}
+
+input RegisterUserInput {
+  email: String!
+  password: String!
+  name: String!
+  guestToken: String
+}
+
+input LoginUserInput {
+  email: String!
+  password: String!
+}

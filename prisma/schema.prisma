@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  extensions = [pgvector(map: "vector")]
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String
+  avatarUrl String?  @map("avatar_url")
+  role      Role     @default(USER)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  
+  // Связи
+  diaries   Diary[]
+  books     Book[]
+  quotes    Quote[]
+
+  @@map("users")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model Book {
+  id          Int      @id @default(autoincrement())
+  title       String
+  author      String
+  coverUrl    String?  @map("cover_url")
+  userId      Int?     @map("user_id")
+  ownerToken  String?  // Для guest-прогресса
+  description String?  @db.Text
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  // Связи
+  user        User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  diaries     Diary[]
+  quotes      Quote[]
+
+  @@map("books")
+}
+model Diary {
+  id        Int      @id @default(autoincrement())
+  date      DateTime @default(now())
+  content   String   @db.Text
+  pageStart Int?     @map("page_start")
+  pageEnd   Int?     @map("page_end")
+  bookId    Int      @map("book_id")
+  userId    Int?     @map("user_id")
+  ownerToken String? // Для guest-прогресса
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Связи
+  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("diaries")
+}
+
+model Quote {
+  id        Int      @id @default(autoincrement())
+  content   String   @db.Text
+  page      Int?
+  bookId    Int      @map("book_id")
+  userId    Int?     @map("user_id")
+  ownerToken String? // Для guest-прогресса
+  embedding Unsupported("vector(384)")?  // Векторное представление для поиска
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Связи
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@map("quotes")
+}

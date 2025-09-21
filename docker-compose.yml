@@ -1,0 +1,57 @@
+# Docker Compose файл для проекта "Дневник чтения с AI-поиском цитат"
+version: '3.8'
+
+services:
+  # PostgreSQL с расширением pgvector для хранения векторных эмбеддингов
+  postgres:
+    image: ankane/pgvector:latest
+    container_name: postgres-reading-diary
+    networks:
+      - app-network
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: readerdiary
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  # Redis для кэширования и очередей задач
+  redis:
+    image: redis:7-alpine
+    container_name: reading-diary-redis
+    networks:
+      - app-network
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+  # pgAdmin для управления базой данных через веб-интерфейс
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: reading-diary-pgadmin
+    networks:
+      - app-network
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+# Определение сети для контейнеров
+networks:
+  app-network:
+    driver: bridge

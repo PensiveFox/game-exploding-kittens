@@ -1,0 +1,21 @@
+// Скопируйте содержимое schema.prisma из оригинального проекта сюда
+// Это пример-заглушка. Замените на ваш schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       String   @id @default(uuid())
+  email    String   @unique
+  password String
+  name     String
+  token    String?
+  @@map("users")
+}
+ 

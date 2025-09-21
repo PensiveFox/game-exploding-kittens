@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MindAR Target Image Generator</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            margin: 0;
+            background: #f0f0f0;
+        }
+        .target-container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .target-image {
+            width: 300px;
+            height: 300px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+            border: 5px solid #333;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin: 20px auto;
+        }
+        .instructions {
+            max-width: 400px;
+            margin-top: 20px;
+            color: #666;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="target-container">
+        <h1>🫖 AR Tea Target</h1>
+        <div class="target-image">
+            TEA AR
+        </div>
+        <div class="instructions">
+            <p><strong>Инструкции:</strong></p>
+            <ol>
+                <li>Сделайте скриншот этого квадрата</li>
+                <li>Сохраните как <code>tea-target.jpg</code></li>
+                <li>Загрузите на <a href="https://hiukim.github.io/mind-ar-js-doc/tools/compile" target="_blank">MindAR Compiler</a></li>
+                <li>Скачайте <code>targets.mind</code></li>
+                <li>Поместите в <code>/public/mind/targets.mind</code></li>
+            </ol>
+            <p><em>Наведите камеру на этот квадрат для AR!</em></p>
+        </div>
+    </div>
+</body>
+</html>
